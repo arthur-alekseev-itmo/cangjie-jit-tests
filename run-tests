@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# Build OCaml against the system libc, not the Cangjie SDK sysroot.
+(
+    cd "$root"
+    env -u LIBRARY_PATH -u NIX_LDFLAGS PATH="/usr/bin:$PATH" dune build bin/main.exe
+)
+exec "$root/_build/default/bin/main.exe" \
+    --input-dir "$root/tests" --jit-dir "$root/../cangjie-jit-standalone" "$@"
