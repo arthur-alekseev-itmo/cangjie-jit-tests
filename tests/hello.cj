@@ -1,4 +1,4 @@
 main(): Int64 {
-    println(42)
+    println(67)
     return 0
 }
