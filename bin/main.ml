@@ -1,6 +1,6 @@
 module type Reporter = sig
   val report_progress : Execution.state -> unit
-  val report_result : Execution.state -> Execution.outcome -> unit
+  val report_result : verbose:bool -> Execution.state -> Execution.outcome -> unit
   val report_summary : Execution.summary -> unit
   val report_error : string -> unit
 end
@@ -17,12 +17,14 @@ let main () =
   let cjc = ref "cjc" and skip_build = ref false and runs = ref 1 in
   let benchmark = ref false and json = ref false and stats_json = ref None in
   let jobs = ref None in
+  let verbose = ref false in
   Arg.parse
     [ "--input-dir", Arg.Set_string input, "DIR Recursively discover .cj cases (default: tests)";
       "--jit-dir", Arg.Set_string root, "DIR Standalone JIT checkout (default: ../cangjie-jit-standalone)";
       "--cjc-path", Arg.Set_string cjc, "PATH Reference compiler (default: cjc)";
       "--skip-build", Arg.Set skip_build, " Use the existing JIT binary without rebuilding";
       "--benchmark", Arg.Set benchmark, " Report mean subprocess wall times";
+      "--verbose", Arg.Set verbose, " Include diagnostics for failed tests";
       "--json", Arg.Set json, " Emit newline-delimited JSON reports on stdout";
       "--stats-json", Arg.String (fun path -> stats_json := Some path), "FILE Measure and export per-test timing statistics";
       "--jobs", Arg.Int (fun count -> jobs := Some count), "N Parallel cases (default: 4; 1 when measuring)";
@@ -49,7 +51,7 @@ let main () =
       { cjc = Process.command !cjc; jit; runs = !runs; measure } in
     let stats = ref [] in
     let report_result state outcome =
-      Report.report_result state outcome;
+      Report.report_result ~verbose:!verbose state outcome;
       match export, outcome with
       | Some _, Execution.Passed (Some timings) ->
           stats := (state, Statistics.means ~runs:state.Execution.runs timings) :: !stats

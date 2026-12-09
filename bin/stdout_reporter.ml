@@ -37,7 +37,7 @@ let failure_text = function
   | Execution.Output_mismatch { reference = false; expected; actual } ->
       Printf.sprintf "stdout mismatch\nexpected (cjc):\n%s\nactual (cangjie-jit):\n%s" expected actual
 
-let report_result state outcome =
+let report_result ~verbose state outcome =
   let prefix = if pretty then "\r" else "" in
   match outcome with
   | Execution.Passed timings ->
@@ -45,7 +45,7 @@ let report_result state outcome =
       Option.iter (report_timings state.runs) timings
   | Execution.Failed { run; failure } ->
       case_line ~prefix 31 "FAIL" state;
-      Printf.printf "run %d: %s\n%!" run (failure_text failure)
+      if verbose then Printf.printf "run %d: %s\n%!" run (failure_text failure)
   | Execution.Skipped reason ->
       case_line 33 "SKIP" state;
       Printf.printf "  %s\n%!" reason

@@ -21,7 +21,7 @@ let failure_json = function
       Json.obj ["kind", Json.string (if reference then "reference_mismatch" else "stdout_mismatch");
                 "expected", Json.string expected; "actual", Json.string actual]
 
-let report_result state outcome =
+let report_result ~verbose state outcome =
   let fields = match outcome with
     | Execution.Passed timings ->
         let fields = ["status", Json.string "passed"] in
@@ -29,7 +29,8 @@ let report_result state outcome =
          | None -> fields
          | Some t -> ("mean_wall_time", Statistics.(to_json (means ~runs:state.Execution.runs t))) :: fields)
     | Execution.Failed { run; failure } ->
-        ["status", Json.string "failed"; "run", Json.int run; "failure", failure_json failure]
+        let fields = ["status", Json.string "failed"; "run", Json.int run] in
+        if verbose then ("failure", failure_json failure) :: fields else fields
     | Execution.Skipped reason ->
         ["status", Json.string "skipped"; "reason", Json.string reason]
   in
