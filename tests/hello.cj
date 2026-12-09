@@ -1,4 +1,4 @@
 main(): Int64 {
-    println(67)
+    println("Hello, world!")
     return 0
 }
